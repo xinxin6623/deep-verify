@@ -14,6 +14,8 @@ python3 -m pip install pypdf requests -i https://pypi.tuna.tsinghua.edu.cn/simpl
 # 验证一篇论文(支持 .pdf / .txt / .md;.docx 先用 /docmd 转 md)
 python3 src/verify.py <paper> --id <paper_id>
 # 报告写到 reports/<paper_id>.md
+# 注:P2 论证分析调用本机 `claude` CLI(headless,复用登录,无需 API key);
+#     CLI 不可用时 P2 自动降级跳过,P1 不受影响。全流水线约 2-3 分钟。
 ```
 
 ## 目录地图
@@ -38,7 +40,7 @@ samples/                    样本论文
 | 支柱 | 状态 | 下一步 |
 |---|---|---|
 | P1 | ✅ CrossRef/OpenAlex 多源核验 | 接 Semantic Scholar 凑满 3 源(R-001 高置信);接 CNKI 核中文 |
-| P2 | 🚧 占位 | 用 graphify 抽论证图谱,实现断链/谬误检测 |
+| P2 | ✅ LLM 论证图谱+断链/谬误(R-005) | 调优分块边界防假断链;加更多谬误子类 |
 | P3 | 🟡 R-003 可跑 | 实现模板化/概念空转;幻觉引用率从 P1 聚合 |
 
 ## 改这个项目时

@@ -55,9 +55,15 @@ def render(paper_id, score, p1_verdicts, p2_findings, p3_findings, meta=None) ->
                     L.append(f"- [{name.strip()}]({link.strip()})")
             L.append("")
 
-    L.append("\n## P2 · 论据严谨性")
-    for f in p2_findings:
-        L.append(f"- **{f.check}** [{f.verdict}/{f.confidence}]: {'; '.join(f.evidence)}")
+    L.append("\n## P2 · 论据严谨性(论证图谱 + 逻辑缺陷)")
+    p2_flags = [f for f in p2_findings if getattr(f, "verdict", "") == "flag"]
+    if p2_flags:
+        L.append(f"检出 {len(p2_flags)} 条逻辑缺陷疑点(LLM 初判,confidence=medium,**须人工复核**):\n")
+        for f in p2_flags:
+            L.append(f"- `{f.rule or f.check}`: {'; '.join(f.evidence)}")
+    else:
+        for f in p2_findings:
+            L.append(f"- **{f.check}** [{f.verdict}/{f.confidence}]: {'; '.join(f.evidence)}")
 
     L.append("\n## P3 · AI 生成特征")
     for f in p3_findings:

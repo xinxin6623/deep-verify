@@ -42,24 +42,32 @@ def score_p1(verdicts) -> tuple[int, list[str]]:
 def aggregate(p1_verdicts, p2_findings, p3_findings) -> Score:
     p1, p1_notes = score_p1(p1_verdicts)
 
-    # P2/P3 v1 多为占位 → 不参与拉红,给中性分并标注未实现
-    p2 = 50
-    p2_notes = ["P2 v1 占位,未实际评估论证严谨性"]
+    # P2 论证严谨性:LLM 抽图 + 规则。LLM 可能误判 → 只到黄灯,不拉红(短板优先里 P2 不封顶)。
+    p2_impl = any(getattr(f, "verdict", "") in ("flag", "clean") for f in p2_findings)
+    p2_flags = [f for f in p2_findings if getattr(f, "verdict", "") == "flag"]
+    if not p2_impl:
+        p2 = 50
+        p2_notes = ["P2 未产出(LLM 不可用/超时),未评估论证严谨性"]
+    else:
+        # CALIBRATE: 每条逻辑缺陷扣 8 分
+        p2 = max(0, 100 - len(p2_flags) * 8)
+        p2_notes = [f"P2 抽取论证图谱并检测:{len(p2_flags)} 条逻辑缺陷疑点(均 medium,LLM 初判需人工复核)"]
+
     p3_flags = [f for f in p3_findings if getattr(f, "verdict", "") == "flag"]
     p3 = max(40, 80 - len(p3_flags) * 5)
     p3_notes = [f"P3 触发 {len(p3_flags)} 条伪精确数据低置信疑点(R-003);其余信号占位"]
 
-    # 短板优先评级
+    # 短板优先评级。P1 高置信硬伤 → 红;其余疑点(P1中置信/P2缺陷/P3) → 黄。
     rating = "green"
     if p1 <= 20:
         rating = "red"
-    elif p1 < 70 or p3_flags:
+    elif p1 < 70 or p2_flags or p3_flags:
         rating = "yellow"
 
     headline = {
         "red": "存在高置信度知识来源硬伤,需重点核查",
         "yellow": "存在待复核疑点,不能径直采信",
-        "green": "本轮自动核验未发现高置信度问题(P2/P3 尚未全实现,非完整结论)",
+        "green": "本轮自动核验未发现高置信度问题(P3 部分信号尚未实现,非完整结论)",
     }[rating]
 
     return Score(p1=p1, p2=p2, p3=p3, rating=rating, headline=headline,

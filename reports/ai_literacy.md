@@ -10,13 +10,13 @@
 
 | 支柱 | 得分 | 说明 |
 |---|---|---|
-| P1 知识来源 | 40 | 多源引用核验 |
-| P2 论据严谨 | 50 | v1 占位 |
+| P1 知识来源 | 39 | 多源引用核验 |
+| P2 论据严谨 | 68 | v1 占位 |
 | P3 AI 特征 | 80 | 部分实现 |
 
 **聚合说明**
-- 共 61 条引用: 已核实 25, 待人工 30, 高置信疑点 0, 中置信疑点 0
-- P2 v1 占位,未实际评估论证严谨性
+- 共 61 条引用: 已核实 24, 待人工 31, 高置信疑点 0, 中置信疑点 0
+- P2 抽取论证图谱并检测:4 条逻辑缺陷疑点(均 medium,LLM 初判需人工复核)
 - P3 触发 0 条伪精确数据低置信疑点(R-003);其余信号占位
 
 ## P1 · 逐条引用核验
@@ -25,11 +25,11 @@
 | 1 | 🔍 待人工复核 | low | - | 人机协同视域下教师数智素养之内涵、功能与发展 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
 | 2 | ✅ 已核实 | high | - | AI Quality Cultivation and Applicati — crossref 命中(sim=1.0): AI Quality Cultivation and Application Ability Training for Normal University Students |
 | 3 | ✅ 已核实 | high | - | Explicating AI Literacy of Employees — crossref 命中(sim=1.0): Explicating AI Literacy of Employees at Digital Workplaces |
-| 4 | ✅ 已核实 | high | - | What is AI literacy? Competencies an — openalex 查询异常: HTTPSConnectionPool(host='api.openalex.org', port=443): Max  ; crossref 命中(sim=1.0): What is AI Literacy? Competencies and De |
+| 4 | ✅ 已核实 | high | - | What is AI literacy? Competencies an — crossref 命中(sim=1.0): What is AI Literacy? Competencies and Design Considerations |
 | 5 | 🔍 待人工复核 | low | - | 基于核心素养的学生智能素养构建及其培育 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
 | 6 | ⚠️ 疑似查无实据 | low | R-001 | 教 育 中 的 人 工 智 能： 可 持 续 发 展 的 挑 战 与 机 — 1 个可达源(crossref)无匹配;2 源不可达(openalex,semanticscholar) → 疑似,建议人工复核 |
 | 7 | ✅ 已核实 | high | - | Information and Digital Literacies：A — crossref 命中(sim=1.0): Information and digital literacies: a review of concepts |
-| 8 | ✅ 已核实 | high | - | DigEuLit：Concepts and Tools for Digi — crossref 命中(sim=0.75): Digital Literacy Education for the Development of Digital Literacy |
+| 8 | 🔍 待人工复核 | low | R-001 | DigEuLit：Concepts and Tools for Digi — 所有源均不可达(crossref,openalex,semanticscholar),无法核验 → 待重试/人工 |
 | 9 | 🔍 待人工复核 | low | - | 数据素养教育：大数据时代信息素养教育的拓展 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
 | 10 | ✅ 已核实 | high | - | AI literacy：Definition，Teaching，Eval — crossref 命中(sim=1.0): AI and Ethical Issues |
 | 11 | 🔍 待人工复核 | low | - | 中小学开展人工智能教育的挑战、重点和策略 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
@@ -52,10 +52,10 @@
 | 28 | 🔍 待人工复核 | low | - | 中小学人工智能教师专业素养框架研究 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
 | 29 | ✅ 已核实 | high | - | Opening the‘Can of Worms’：A Comparat — crossref 命中(sim=1.0): Opening the ‘Can of Worms’: A Comparative Case Study of Two                     <scp>ELA</scp>                     Tea |
 | 30 | 🔍 待人工复核 | low | - | 人机协同时代智能素养的理论模型研究 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
-| 31 | ✅ 已核实 | high | - | Development and Effectiveness Verifi — openalex 查询异常: HTTPSConnectionPool(host='api.openalex.org', port=443): Max  ; crossref 命中(sim=1.0): Development and effectiveness verificati |
+| 31 | ✅ 已核实 | high | - | Development and Effectiveness Verifi — crossref 命中(sim=1.0): Development and effectiveness verification of AI education data sets based on constructivist learning principles for e |
 | 32 | 🔍 待人工复核 | low | - | 提升大学生人工智能素养的关键因素：基于社会认知理论的视角 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
 | 33 | ✅ 已核实 | high | - | Explaining Resistance to Algorithmic — crossref 命中(sim=1.0): Explaining Resistance to Algorithmic Bias: The Impact of Feminist Consciousness and AI Literacy on Protest Participati |
-| 34 | ✅ 已核实 | high | - | Exploring Emergent AI-TPACK Competen — crossref 查询异常: HTTPSConnectionPool(host='api.crossref.org', port=443): Read ; semanticscholar 命中(sim=1.0): Exploring emergent AI-TPACK compe |
+| 34 | ✅ 已核实 | high | - | Exploring Emergent AI-TPACK Competen — crossref 命中(sim=1.0): Exploring emergent AI-TPACK competencies in a two-week AI literacy module for preservice teachers |
 | 35 | 🔍 待人工复核 | low | - | 全球视野下我国人工智能素养教育内容框架的构建 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
 | 36 | ✅ 已核实 | high | - | Artificial Intelligence and Computer — crossref 命中(sim=1.0): Artificial intelligence and computer science in education: From kindergarten to university |
 | 37 | ⚠️ 疑似查无实据 | low | R-001 | 中小学人工智能通识教育指南 （2025 年版） — 1 个可达源(crossref)无匹配;2 源不可达(openalex,semanticscholar) → 疑似,建议人工复核 ; crossref 近似但未过阈值: '高职院校人工智能通识教育中的实践教学模式研究'(sim=0.47) |
@@ -64,8 +64,8 @@
 | 40 | ✅ 已核实 | high | - | K-12 AI Curricula A Mapping of Gover — crossref 命中(sim=1.0): K-12 AI curricula: a mapping of government-endorsed AI curricula |
 | 41 | ⚠️ 疑似查无实据 | low | R-001 | “福品福递”为古田食用菌打通产销新通道 — 1 个可达源(crossref)无匹配;2 源不可达(openalex,semanticscholar) → 疑似,建议人工复核 |
 | 42 | ⚠️ 疑似查无实据 | low | R-001 | 科技赋能促共富 | 安吉：科技赋能白茶产业 共富 “八方百姓” — 1 个可达源(crossref)无匹配;2 源不可达(openalex,semanticscholar) → 疑似,建议人工复核 ; crossref 近似但未过阈值: '科技赋能下的内部控制优化——以东方财富为例'(sim=0.17) |
-| 43 | ⚠️ 疑似查无实据 | low | R-001 | 安吉白茶开采！高铁 + 春游，体验春日无限风光 — 1 个可达源(crossref)无匹配;2 源不可达(openalex,semanticscholar) → 疑似,建议人工复核 |
-| 44 | ⚠️ 疑似查无实据 | low | R-001 | 千年贡茶焕新机：龙游黄茶茶商大会共探数字化转型与亿元产业发展之路 — 1 个可达源(crossref)无匹配;2 源不可达(openalex,semanticscholar) → 疑似,建议人工复核 ; crossref 近似但未过阈值: '新质生产力背景下商业银行数字化转型路径研究'(sim=0.2) |
+| 43 | ⚠️ 疑似查无实据 | low | R-001 | 安吉白茶开采！高铁 + 春游，体验春日无限风光 — openalex 查询异常: HTTPSConnectionPool(host='api.openalex.org', port=443): Max  ; 1 个可达源(crossref)无匹配;2 源不可达(openalex,semanticscholar) → 疑似,建议人工 |
+| 44 | ⚠️ 疑似查无实据 | low | R-001 | 千年贡茶焕新机：龙游黄茶茶商大会共探数字化转型与亿元产业发展之路 — openalex 查询异常: HTTPSConnectionPool(host='api.openalex.org', port=443): Max  ; 1 个可达源(crossref)无匹配;2 源不可达(openalex,semanticscholar) → 疑似,建议人工 |
 | 45 | 🔍 待人工复核 | low | - | 数字溯源技术对农产品营销模式的创新与影响——以湄潭县群丰村的数字溯源技术 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
 | 46 | 🔍 待人工复核 | low | - | 茶园逐 “绿” 而行固碳增汇又增产 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
 | 47 | 🔍 待人工复核 | low | - | 仙居：迭代升级 “亲农在线” 助力小农户融入现代农业 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
@@ -80,7 +80,7 @@
 | 56 | 🔍 待人工复核 | low | - | 面向未成年人的人工智能核心素养构建——面向未成年人的人工智能技术规范研究 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
 | 57 | 🔍 待人工复核 | low | - | 基于 AHP-BPNN 方法的高校学生人工智能素养指标体系构建 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
 | 58 | 🔍 待人工复核 | low | - | 面向 K-12 教师的智能教育素养框架构建 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
-| 59 | ✅ 已核实 | high | - | Generative Artificial Intelligence L — crossref 命中(sim=1.0): Generative Artificial Intelligence Literacy: Scale Development and Its Effect on Job Performance ; semanticscholar 命中( |
+| 59 | ✅ 已核实 | high | - | Generative Artificial Intelligence L — crossref 命中(sim=1.0): Generative Artificial Intelligence Literacy: Scale Development and Its Effect on Job Performance |
 | 60 | 🔍 待人工复核 | low | - | STEM 背景下人工智能素养框架的研究 — 国际库未覆盖,CNKI/万方无开放 API → 待人工一键核验: |
 | 61 | 🔍 待人工复核 | low | - |  — 抽取质量=poor,题名不可靠,不做存在性判定 |
 
@@ -233,8 +233,13 @@
 - [读秀](https://www.duxiu.com/search.jsp?sw=STEM%20%E8%83%8C%E6%99%AF%E4%B8%8B%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E7%B4%A0%E5%85%BB%E6%A1%86%E6%9E%B6%E7%9A%84%E7%A0%94%E7%A9%B6)
 
 
-## P2 · 论据严谨性
-- **argument_chain** [not_implemented/low]: P2 v1 占位:待接入 graphify 论证图谱与谬误规则。见 docs/framework.md §P2
+## P2 · 论据严谨性(论证图谱 + 逻辑缺陷)
+检出 4 条逻辑缺陷疑点(LLM 初判,confidence=medium,**须人工复核**):
+
+- `P2-causal_fallacy`: 因果谬误/因果倒置: 针对「c7」—— 由"存在不平衡现象"推出"若不加以干预将进一步加剧社会不平等"是基于相关性的因果与未来后果推断,文中未提供证明该因果链与加剧效应的证据,属于未经证实的因果外推。
+- `P2-unsupported`: 论点无据支撑(断链): 针对「c11」—— "知识为技能提供理性基础、技能为态度提供实践验证、态度为前两者划定价值边界"这一有机整体的内在逻辑关系为作者的论断式阐释,未提供经验证据或文献支撑。
+- `P2-causal_fallacy`: 因果谬误/因果倒置: 针对「c7」—— 正文以“国外研究文献通常出现时间较早”和“计算机科学教育研究初期更关注知识技能、思维被认为伴随产生”来解释国外为何不把思维作为独立维度，这是对文献分布的事后归因推测，未提供证据支撑该因果机制。
+- `P2-hasty_generalization`: 以偏概全: 针对「c8」—— 用“格物致知/慎思明辨”等传统文化要素与“经验主义/实用主义”概括整个中西方教育体制与哲学差异，并据此解释框架维度设计，是从有限框架对比跳跃到宏大文化-体制因果结论的以偏概全。
 
 ## P3 · AI 生成特征
 - **templated_structure** [not_implemented/low] : P3 模板化/概念空转 v1 占位。见 docs/framework.md §P3

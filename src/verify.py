@@ -60,10 +60,15 @@ def main():
     refs_block = split_refs_block(text)
     refs = parse_references_block(refs_block)
 
+    # P2 只看正文(去掉参考文献区),避免把书目当论证分析
+    refs_start = text.find(refs_block) if refs_block else -1
+    body = text[:refs_start] if refs_start > 0 else text
+
     print(f"[L0] 抽取 {len(text)} 字符,切出 {len(refs)} 条参考文献", file=sys.stderr)
-    print(f"[L1] P1 多源核验中(CrossRef/OpenAlex)…", file=sys.stderr)
+    print(f"[L1] P1 多源核验中(CrossRef/OpenAlex/S2)…", file=sys.stderr)
     p1 = verify_all(refs)
-    p2 = p2_analyze()
+    print(f"[L1] P2 论证结构分析中(LLM)…", file=sys.stderr)
+    p2 = p2_analyze(body)
     p3 = p3_detect(text)
     score = aggregate(p1, p2, p3)
 
