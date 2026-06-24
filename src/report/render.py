@@ -1,0 +1,53 @@
+"""L3 报告渲染 —— 输出 Markdown 验证报告。"""
+from __future__ import annotations
+from datetime import date
+
+EMOJI = {"green": "🟢", "yellow": "🟡", "red": "🔴"}
+VERDICT_CN = {
+    "found": "✅ 已核实", "suspect": "⚠️ 疑似查无实据", "id_hijack": "⚠️ 标识符劫持",
+    "needs_review": "🔍 待人工复核", "error": "❌ 核验出错",
+}
+
+
+def render(paper_id, score, p1_verdicts, p2_findings, p3_findings, meta=None) -> str:
+    meta = meta or {}
+    L = []
+    L.append(f"# 深度验证报告 · {paper_id}")
+    L.append(f"\n> 生成: {date.today()} · 体系: deep-verify v0.1 · 见 docs/framework.md\n")
+    if meta:
+        L.append("**论文信息**: " + " / ".join(f"{k}={v}" for k, v in meta.items()) + "\n")
+
+    L.append(f"## 总评级 {EMOJI[score.rating]} {score.rating.upper()}")
+    L.append(f"\n{score.headline}\n")
+    L.append("| 支柱 | 得分 | 说明 |")
+    L.append("|---|---|---|")
+    L.append(f"| P1 知识来源 | {score.p1} | 多源引用核验 |")
+    L.append(f"| P2 论据严谨 | {score.p2} | v1 占位 |")
+    L.append(f"| P3 AI 特征 | {score.p3} | 部分实现 |")
+    L.append("\n**聚合说明**")
+    for n in score.notes:
+        L.append(f"- {n}")
+
+    L.append("\n## P1 · 逐条引用核验")
+    L.append("| # | 判定 | 置信 | 命中规则 | 题名 / 证据 |")
+    L.append("|---|---|---|---|---|")
+    for v in p1_verdicts:
+        ev = " ; ".join(v.evidence)[:160].replace("\n", " ")
+        title = (v.title or "")[:40]
+        L.append(f"| {v.index or '?'} | {VERDICT_CN.get(v.verdict, v.verdict)} | "
+                 f"{v.confidence} | {v.rule or '-'} | {title} — {ev} |")
+
+    L.append("\n## P2 · 论据严谨性")
+    for f in p2_findings:
+        L.append(f"- **{f.check}** [{f.verdict}/{f.confidence}]: {'; '.join(f.evidence)}")
+
+    L.append("\n## P3 · AI 生成特征")
+    for f in p3_findings:
+        if getattr(f, "verdict", "") == "clean":
+            continue
+        L.append(f"- **{f.signal}** [{f.verdict}/{f.confidence}] {f.rule or ''}: {'; '.join(f.evidence)}")
+
+    L.append("\n---")
+    L.append("\n> ⚠️ 本报告为自动核验初判,**非终审结论**。所有 `⚠️/🔍` 项须人工复核;")
+    L.append("> 中文文献国际库覆盖有限,`待人工复核`不等于有问题。P2/P3 尚未完整实现。")
+    return "\n".join(L)
