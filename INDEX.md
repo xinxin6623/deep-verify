@@ -10,7 +10,8 @@
 ## 源码
 - `src/verify.py` — 主编排入口
 - `src/preprocess/parse_references.py` — L0:抽取+切参考文献(中英混合/多类型/噪声标记)
-- `src/pillars/p1_provenance/verify_citations.py` — P1:多源核验存在性+标识符(R-001/R-002)
+- `src/pillars/p1_provenance/verify_citations.py` — P1:多源核验存在性+标识符(R-001/R-002),并发,token相似度
+- `src/pillars/p1_provenance/verify_chinese.py` — P1:中文文献可插拔核验(DOI→OpenAlex→一键检索URL兜底)
 - `src/pillars/p2_argument/analyze_argument.py` — P2:论证严谨性(占位)
 - `src/pillars/p3_ai_signature/detect_signature.py` — P3:AI 特征(R-003 可跑+占位)
 - `src/scoring/aggregate.py` — L2/L3:聚合+短板优先评级

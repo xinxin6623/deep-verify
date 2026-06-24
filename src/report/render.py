@@ -29,13 +29,31 @@ def render(paper_id, score, p1_verdicts, p2_findings, p3_findings, meta=None) ->
         L.append(f"- {n}")
 
     L.append("\n## P1 · 逐条引用核验")
-    L.append("| # | 判定 | 置信 | 命中规则 | 题名 / 证据 |")
+    L.append("| # | 判定 | 置信 | 命中规则 | 题名 / 摘要证据 |")
     L.append("|---|---|---|---|---|")
+    manual = []  # 收集含一键检索链接的待人工项,单列清单
     for v in p1_verdicts:
-        ev = " ; ".join(v.evidence)[:160].replace("\n", " ")
-        title = (v.title or "")[:40]
+        # 表格里证据去掉长 URL 行,保持可读;URL 收进 manual 清单
+        ev_lines = [e for e in v.evidence if "http" not in e]
+        ev = " ; ".join(ev_lines)[:140].replace("\n", " ")
+        title = (v.title or "")[:36]
         L.append(f"| {v.index or '?'} | {VERDICT_CN.get(v.verdict, v.verdict)} | "
                  f"{v.confidence} | {v.rule or '-'} | {title} — {ev} |")
+        url_lines = [e.strip() for e in v.evidence if "http" in e]
+        if url_lines:
+            manual.append((v.index, v.title or "", url_lines))
+
+    if manual:
+        L.append(f"\n### 待人工一键核验清单({len(manual)} 条,多为中文文献)")
+        L.append("> 国际库未覆盖、CNKI/万方无开放 API。点击任一链接即可核验该文献是否真实存在。\n")
+        for idx, title, urls in manual:
+            L.append(f"**[{idx}] {title[:50]}**")
+            for u in urls:
+                # 把 "CNKI: http..." 渲染成 markdown 链接
+                if ": http" in u:
+                    name, link = u.split(": ", 1)
+                    L.append(f"- [{name.strip()}]({link.strip()})")
+            L.append("")
 
     L.append("\n## P2 · 论据严谨性")
     for f in p2_findings:

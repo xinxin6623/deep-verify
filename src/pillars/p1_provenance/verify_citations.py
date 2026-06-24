@@ -152,9 +152,14 @@ def verify_one(ref) -> CiteVerdict:
         v.evidence.append(f"抽取质量={ref.extraction_quality},题名不可靠,不做存在性判定")
         return v
 
-    # 中文文献:国际库覆盖差,默认待人工(CNKI 检索 v1 占位)
+    # 中文文献:走可插拔中文核验策略(DOI→OpenAlex→一键检索兜底),不再一刀切待人工
     if ref.is_chinese and ref.ref_type in (None, "J", "C", "M", "D", "N"):
-        v.evidence.append("中文文献,CrossRef/OpenAlex 覆盖有限;CNKI 核验待接入 → 待人工复核")
+        import os as _os, sys as _sys
+        _sys.path.insert(0, _os.path.dirname(__file__))
+        from verify_chinese import verify_chinese
+        res = verify_chinese(ref, _title_match)
+        v.verdict, v.confidence = res["verdict"], res["confidence"]
+        v.evidence += res["evidence"]
         return v
 
     # R-002: 先核 DOI

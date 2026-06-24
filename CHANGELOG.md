@@ -2,6 +2,13 @@
 
 体系演进登记。每次加规则/调阈值/扩支柱都记一笔,保证可追溯、可积累迭代。
 
+## [0.1.2] — 2026-06-24 · 中文文献核验落地
+- [新增] `verify_chinese.py` 可插拔中文核验:DOI 解析 → OpenAlex 中文题名检索 → 兜底产
+  结构化待人工项 + **一键检索 URL(CNKI/百度学术/读秀)**。遵循"宁缺勿编":核不到不伪造,
+  但把人工核验降到一次点击。中文文献不再一刀切 needs_review(已有 1 条经 OpenAlex 确认存在)。
+- [报告] 新增"待人工一键核验清单"分区,长 URL 不再撑爆表格,渲染成可点击 markdown 链接。
+- 注:CNKI/万方/维普无开放 API 是客观约束;后续可接 NSTL/百度学术作新 strategy 注册进去。
+
 ## [0.1.1] — 2026-06-24 · P1 精度与性能修正(校准自 case ai_literacy)
 - [P0 修复] 题名相似度换 token/bigram Jaccard(英文按词、中文按 bigram,带停用词过滤),阈值 0.55。
   杀掉 OpenAlex 宽匹配误报(AI literacy→Pediatrics,sim 0.20 不再误判 found)。报告现显示 sim 分数。
