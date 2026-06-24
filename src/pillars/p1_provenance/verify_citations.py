@@ -9,7 +9,6 @@
 """
 from __future__ import annotations
 
-import time
 from dataclasses import dataclass, field, asdict
 from typing import Optional
 
@@ -21,8 +20,11 @@ except Exception:  # pragma: no cover
 
 CROSSREF_API = "https://api.crossref.org/works"
 OPENALEX_API = "https://api.openalex.org/works"
+SEMANTIC_API = "https://api.semanticscholar.org/graph/v1/paper/search"
 DOI_RESOLVE = "https://doi.org/"
 UA = "deep-verify/0.1 (academic integrity research; mailto:noreply@example.com)"
+TIMEOUT = 8          # CALIBRATE: 单次请求超时(秒);并发后总时长由最慢源决定
+MAX_WORKERS = 6      # P1 引用核验并发度
 
 # 判定枚举
 FOUND = "found"            # 多源命中,存在
@@ -45,46 +47,87 @@ class CiteVerdict:
         return asdict(self)
 
 
+import re as _re
+
+# CALIBRATE: 题名相似度阈值。0.55 用于杀掉 OpenAlex 的宽匹配误报(如 AI literacy→Pediatrics),
+# 同时容忍大小写/标点/词序差异。校准依据见 cases/ai_literacy.md [P0]。
+_SIM_THRESHOLD = 0.55
+
+
+def _tokens(s: str) -> set[str]:
+    """英文按词切,CJK 按 bigram 切(无词边界),合并成 token 集合。"""
+    s = s.lower()
+    cjk = _re.findall(r"[一-鿿]", s)
+    bigrams = {cjk[i] + cjk[i + 1] for i in range(len(cjk) - 1)}
+    words = set(_re.findall(r"[a-z0-9]+", s))
+    # 丢极常见停用词,避免靠 the/and/of 凑相似度
+    stop = {"the", "a", "an", "of", "and", "in", "on", "for", "to", "with", "an"}
+    words -= stop
+    return bigrams | words
+
+
+def _similarity(a: str, b: str) -> float:
+    ta, tb = _tokens(a), _tokens(b)
+    if not ta or not tb:
+        return 0.0
+    inter = len(ta & tb)
+    # 用较小集合做分母:子串/截断题名(数据库常截断)也能高分,但要求覆盖充分
+    return inter / min(len(ta), len(tb))
+
+
 def _title_match(a: Optional[str], b: Optional[str]) -> bool:
     if not a or not b:
         return False
-    norm = lambda s: "".join(ch.lower() for ch in s if ch.isalnum())
-    na, nb = norm(a), norm(b)
-    if not na or not nb:
-        return False
-    # 简易包含/重合判定(v1;CALIBRATE: 后续换更稳的相似度)
-    return na in nb or nb in na or len(set(na) & set(nb)) / max(len(set(na)), 1) > 0.6
+    return _similarity(a, b) >= _SIM_THRESHOLD
+
+
+def _best_match(source: str, title: str, candidates: list[str]) -> dict:
+    """从候选题名里挑相似度最高且过阈值的一条;附带相似度供报告显示。"""
+    best_t, best_s = None, 0.0
+    for t in candidates:
+        s = _similarity(title, t or "")
+        if s > best_s:
+            best_t, best_s = t, s
+    if best_t and best_s >= _SIM_THRESHOLD:
+        return {"source": source, "matched_title": best_t, "sim": round(best_s, 2)}
+    return {"source": source, "matched_title": None,
+            "near": best_t, "near_sim": round(best_s, 2)}
 
 
 def _query_crossref(title: str) -> Optional[dict]:
     r = requests.get(CROSSREF_API, params={"query.bibliographic": title, "rows": 3},
-                     headers={"User-Agent": UA}, timeout=15)
+                     headers={"User-Agent": UA}, timeout=TIMEOUT)
     if r.status_code != 200:
         return None
-    items = r.json().get("message", {}).get("items", [])
-    for it in items:
-        t = (it.get("title") or [""])[0]
-        if _title_match(title, t):
-            return {"source": "crossref", "matched_title": t, "doi": it.get("DOI")}
-    return {"source": "crossref", "matched_title": None}
+    cands = [(it.get("title") or [""])[0] for it in r.json().get("message", {}).get("items", [])]
+    return _best_match("crossref", title, cands)
 
 
 def _query_openalex(title: str) -> Optional[dict]:
     r = requests.get(OPENALEX_API, params={"search": title, "per-page": 3},
-                     headers={"User-Agent": UA}, timeout=15)
+                     headers={"User-Agent": UA}, timeout=TIMEOUT)
     if r.status_code != 200:
         return None
-    for it in r.json().get("results", []):
-        t = it.get("title") or ""
-        if _title_match(title, t):
-            return {"source": "openalex", "matched_title": t, "id": it.get("id")}
-    return {"source": "openalex", "matched_title": None}
+    cands = [it.get("title") or "" for it in r.json().get("results", [])]
+    return _best_match("openalex", title, cands)
+
+
+def _query_semanticscholar(title: str) -> Optional[dict]:
+    r = requests.get(SEMANTIC_API, params={"query": title, "limit": 3, "fields": "title"},
+                     headers={"User-Agent": UA}, timeout=TIMEOUT)
+    if r.status_code != 200:  # S2 无 key 时常 429,视为该源不可用(不计入"无匹配")
+        return None
+    cands = [it.get("title") or "" for it in r.json().get("data", [])]
+    return _best_match("semanticscholar", title, cands)
+
+
+_SOURCES = (_query_crossref, _query_openalex, _query_semanticscholar)
 
 
 def _resolve_doi(doi: str) -> dict:
     """R-002: DOI 是否真实解析,且落地题名是否与引文一致。"""
     try:
-        r = requests.get(CROSSREF_API + "/" + doi, headers={"User-Agent": UA}, timeout=15)
+        r = requests.get(CROSSREF_API + "/" + doi, headers={"User-Agent": UA}, timeout=TIMEOUT)
         if r.status_code == 404:
             return {"resolved": False}
         if r.status_code == 200:
@@ -126,31 +169,55 @@ def verify_one(ref) -> CiteVerdict:
             v.evidence.append(f"DOI 指向不同文献: 落地题名='{d['title']}' ≠ 引文题名='{ref.title}'")
             return v
 
-    # R-001: 多源存在性核验
-    hits, sources_checked = [], []
-    for fn in (_query_crossref, _query_openalex):
+    # R-001: 多源存在性核验。区分"该源明确无匹配" vs "该源不可达(None)"——
+    # 只有"可达且无匹配"的源才计入证伪;不可达的源不能拿来当查无实据(防误报)。
+    hits, miss_sources, unreachable, near = [], [], [], []
+    for fn in _SOURCES:
+        name = fn.__name__.replace("_query_", "")
         try:
             res = fn(ref.title)
-            sources_checked.append(fn.__name__)
-            if res and res.get("matched_title"):
-                hits.append(res)
         except Exception as e:
-            v.evidence.append(f"{fn.__name__} 查询异常: {e}")
-        time.sleep(0.3)  # 礼貌限速
+            unreachable.append(name)
+            v.evidence.append(f"{name} 查询异常: {str(e)[:60]}")
+            continue
+        if res is None:
+            unreachable.append(name)
+        elif res.get("matched_title"):
+            hits.append(res)
+        else:
+            miss_sources.append(name)
+            if res.get("near"):
+                near.append(f"{name} 近似但未过阈值: '{res['near']}'(sim={res.get('near_sim')})")
 
     if hits:
         v.verdict, v.confidence = FOUND, "high"
-        v.evidence += [f"{h['source']} 命中: {h['matched_title']}" for h in hits]
+        v.evidence += [f"{h['source']} 命中(sim={h.get('sim')}): {h['matched_title']}" for h in hits]
+        return v
+
+    # 无命中:按可达且无匹配的源数定置信度(R-001 置信度规则)
+    n_miss = len(miss_sources)
+    v.verdict, v.rule = SUSPECT, "R-001"
+    if n_miss >= 3:
+        v.confidence = "high"
+        v.evidence.append(f"已查 {n_miss} 源({','.join(miss_sources)})均无题名匹配 → 高置信度查无实据")
+    elif n_miss >= 1:
+        v.confidence = "medium" if n_miss == 2 else "low"
+        v.evidence.append(f"{n_miss} 个可达源({','.join(miss_sources)})无匹配;"
+                          f"{len(unreachable)} 源不可达({','.join(unreachable) or '无'}) → 疑似,建议人工复核")
     else:
-        # 仅 2 源,按 R-001 置信度规则:2 源无匹配 → medium(非 high,留余地)
-        v.verdict, v.confidence, v.rule = SUSPECT, "medium", "R-001"
-        v.evidence.append(f"已查 {len(sources_checked)} 源({','.join(sources_checked)})均无题名匹配 → 疑似查无实据")
-        v.evidence.append("注意: 仅 2 源,未达 R-001 高置信度(需≥3源),且可能为弱索引类型,建议人工复核")
+        v.verdict, v.confidence = REVIEW, "low"
+        v.evidence.append(f"所有源均不可达({','.join(unreachable)}),无法核验 → 待重试/人工")
+    v.evidence += near
     return v
 
 
-def verify_all(refs) -> list[CiteVerdict]:
-    return [verify_one(r) for r in refs]
+def verify_all(refs, max_workers: int = MAX_WORKERS) -> list[CiteVerdict]:
+    """并发核验。保持输入顺序返回。"""
+    if not _HAS_REQUESTS:
+        return [verify_one(r) for r in refs]
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=max_workers) as ex:
+        return list(ex.map(verify_one, refs))
 
 
 if __name__ == "__main__":

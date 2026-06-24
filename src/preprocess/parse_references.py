@@ -48,17 +48,32 @@ def _looks_chinese(s: str) -> bool:
     return cn >= 4
 
 
-def _guess_title(raw: str, ref_type: Optional[str]) -> Optional[str]:
-    """题名启发式:取类型标记前的最后一个语义块。抽不准就留空。"""
-    if ref_type:
-        m = TYPE_PATTERN.search(raw)
-        if m:
-            head = raw[: m.start()]
-            # 题名通常是 head 里最后一段(作者. 题名)
-            parts = re.split(r"[.．。]\s+", head)
-            cand = parts[-1].strip(" .．，,") if parts else head.strip()
-            return cand or None
-    return None
+def _guess_title(raw: str, ref_type: Optional[str], is_cn: bool) -> Optional[str]:
+    """题名启发式:取类型标记前、去掉作者前缀后的题名。抽不准就留空。
+
+    GB/T 7714:中文 `作者，作者，等．题名` 用全角句点 `．` 分隔作者块与题名;
+    英文 `Author A, Author B, et al. Title` 用 `. ` 分隔。
+    """
+    if not ref_type:
+        return None
+    m = TYPE_PATTERN.search(raw)
+    if not m:
+        return None
+    head = raw[: m.start()].strip()
+    if is_cn:
+        # 中文:作者块以 `．` 结尾,题名是末一段(作者中可能含 `，` 和 `等`)
+        if "．" in head:
+            cand = head.rsplit("．", 1)[-1]
+        else:
+            cand = re.split(r"[.。]\s*", head)[-1]
+    else:
+        # 英文:按 ". " 切,题名是末段;含 et al. 时取 et al 之后
+        if re.search(r"et al\.\s*", head):
+            cand = re.split(r"et al\.\s*", head)[-1]
+        else:
+            parts = re.split(r"[.．]\s+", head)
+            cand = parts[-1] if parts else head
+    return cand.strip(" .．，,、") or None
 
 
 # 纯序号块行(PDF 双栏布局把序号 [16][17]… 单独抽成一团),应丢弃
@@ -101,10 +116,10 @@ def parse_references_block(block: str) -> list[Reference]:
             buf.append(ln)
     flush()
 
-    # 回填序号:若条目本身首部带 [n] 则用之,否则按出现顺序补 1..N
+    # 序号:PDF 双栏把原始序号打散且不可靠(96/202 等噪声),统一按出现顺序重编 1..N。
+    # 原始抽出的序号(若有)保留在 raw 里供溯源,但 index 以位置为准。
     for i, r in enumerate(refs, 1):
-        if r.index is None:
-            r.index = i
+        r.index = i
     return refs
 
 
@@ -134,7 +149,7 @@ def _build(raw: str, idx_hint: Optional[int], out: list[Reference]) -> None:
         # 取最早的合理出版年(排除访问日期等,启发式取首个)
         ref.year = all_years[0] if all_years else None
     ref.is_chinese = _looks_chinese(raw)
-    ref.title = _guess_title(raw, ref.ref_type)
+    ref.title = _guess_title(raw, ref.ref_type, ref.is_chinese)
 
     # 抽取质量评估
     q = "ok"
