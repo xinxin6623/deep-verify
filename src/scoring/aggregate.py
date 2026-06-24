@@ -55,11 +55,15 @@ def aggregate(p1_verdicts, p2_findings, p3_findings) -> Score:
 
     p3_flags = [f for f in p3_findings if getattr(f, "verdict", "") == "flag"]
     p3 = max(40, 80 - len(p3_flags) * 5)
-    p3_notes = [f"P3 触发 {len(p3_flags)} 条伪精确数据低置信疑点(R-003);其余信号占位"]
+    # 幻觉引用率(R-006)是从 P1 硬证据聚合的,高置信时可拉红(区别于软信号)
+    halluc_high = any(getattr(f, "rule", "") == "R-006"
+                      and getattr(f, "verdict", "") == "flag"
+                      and getattr(f, "confidence", "") == "high" for f in p3_findings)
+    p3_notes = [f"P3 触发 {len(p3_flags)} 条信号(R-003伪精确/R-006幻觉率/R-007空转);模板化占位"]
 
-    # 短板优先评级。P1 高置信硬伤 → 红;其余疑点(P1中置信/P2缺陷/P3) → 黄。
+    # 短板优先评级。硬伤(P1高置信查无 / 幻觉率高)→ 红;其余软疑点 → 黄。
     rating = "green"
-    if p1 <= 20:
+    if p1 <= 20 or halluc_high:
         rating = "red"
     elif p1 < 70 or p2_flags or p3_flags:
         rating = "yellow"

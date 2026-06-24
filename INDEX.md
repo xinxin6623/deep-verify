@@ -24,6 +24,8 @@
 - `rules/R-003-pseudo-precise-data.md` — 伪精确数据/无源统计 (P3)
 - `rules/R-004-cited-not-read.md` — 引而未读/转述失真 (P1)
 - `rules/R-005-logical-fallacies.md` — 论证逻辑谬误集:以偏概全/因果/断链/矛盾… (P2)
+- `rules/R-006-hallucination-rate.md` — 幻觉引用率异常(从P1聚合,可拉红) (P3)
+- `rules/R-007-hollow-language.md` — 概念空转/空洞套话密度 (P3)
 
 ## 数据
 - `samples/ai_literacy.pdf` `samples/ai_literacy_raw.txt` — 首个样本(《人工智能素养》综述)

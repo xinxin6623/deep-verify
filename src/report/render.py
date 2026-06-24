@@ -21,9 +21,9 @@ def render(paper_id, score, p1_verdicts, p2_findings, p3_findings, meta=None) ->
     L.append(f"\n{score.headline}\n")
     L.append("| 支柱 | 得分 | 说明 |")
     L.append("|---|---|---|")
-    L.append(f"| P1 知识来源 | {score.p1} | 多源引用核验 |")
-    L.append(f"| P2 论据严谨 | {score.p2} | v1 占位 |")
-    L.append(f"| P3 AI 特征 | {score.p3} | 部分实现 |")
+    L.append(f"| P1 知识来源 | {score.p1} | 多源引用核验(CrossRef/OpenAlex/S2)+中文一键核验 |")
+    L.append(f"| P2 论据严谨 | {score.p2} | LLM 论证图谱 + 断链/逻辑谬误 |")
+    L.append(f"| P3 AI 特征 | {score.p3} | 幻觉率/伪精确/概念空转(模板化待实现) |")
     L.append("\n**聚合说明**")
     for n in score.notes:
         L.append(f"- {n}")
@@ -66,12 +66,14 @@ def render(paper_id, score, p1_verdicts, p2_findings, p3_findings, meta=None) ->
             L.append(f"- **{f.check}** [{f.verdict}/{f.confidence}]: {'; '.join(f.evidence)}")
 
     L.append("\n## P3 · AI 生成特征")
+    mark = {"flag": "⚠️", "clean": "✅", "not_implemented": "🚧"}
     for f in p3_findings:
-        if getattr(f, "verdict", "") == "clean":
-            continue
-        L.append(f"- **{f.signal}** [{f.verdict}/{f.confidence}] {f.rule or ''}: {'; '.join(f.evidence)}")
+        vd = getattr(f, "verdict", "")
+        m = mark.get(vd, "·")
+        # 展示所有实质信号(含阴性结论);占位项也保留一行以示"该信号尚未实现"
+        L.append(f"- {m} **{f.signal}** [{f.confidence}] {f.rule or ''}: {'; '.join(f.evidence)}")
 
     L.append("\n---")
     L.append("\n> ⚠️ 本报告为自动核验初判,**非终审结论**。所有 `⚠️/🔍` 项须人工复核;")
-    L.append("> 中文文献国际库覆盖有限,`待人工复核`不等于有问题。P2/P3 尚未完整实现。")
+    L.append("> 中文文献国际库覆盖有限,`待人工复核`不等于有问题。P3 模板化信号尚未实现。")
     return "\n".join(L)

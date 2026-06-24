@@ -69,7 +69,7 @@ def main():
     p1 = verify_all(refs)
     print(f"[L1] P2 论证结构分析中(LLM)…", file=sys.stderr)
     p2 = p2_analyze(body)
-    p3 = p3_detect(text)
+    p3 = p3_detect(text, p1_verdicts=p1)
     score = aggregate(p1, p2, p3)
 
     report = render(paper_id, score, p1, p2, p3,
