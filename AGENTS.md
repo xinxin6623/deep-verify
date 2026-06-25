@@ -2,6 +2,8 @@
 trio: standard-v4
 trio-initialized: 2026-06-24
 trio-migrated-v4: 2026-06-25
+status: active
+desc: 学术报告深度验证工具·三支柱反向论证
 ---
 
 # AGENTS.md · deep-verify
