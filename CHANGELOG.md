@@ -2,6 +2,15 @@
 
 体系演进登记。每次加规则/调阈值/扩支柱都记一笔,保证可追溯、可积累迭代。
 
+> **格式规范(强标签,新条目用)**:`## YYYY-MM-DD #<type> scope:<name> - <主题>` + `- Why:` + `- 详见:`。
+> 类型字典:`#feat`/`#fix`/`#refactor`/`#perf`/`#docs`/`#test`/`#chore`/`#archive`(叠加 `#breaking`/`#wip`)。
+> 下方语义化版本历史(0.1.0–0.3.1)是迁移前格式,保留不动。
+
+## 2026-06-25 #chore scope:trio - 迁移到 standard-v4(三件套标准化)
+
+- Why: 收尾时把手建三件套纳入标准管理,Handoff 接力位下次启动自动可见
+- 详见: docs/trio-protocol.md(新建)/ AGENTS.md frontmatter / INDEX.md 顶部 Handoff 段
+
 ## [0.3.1] — 2026-06-25 · P2 稳定性修正(投票 + 断链防误报)
 解决"同篇两次跑结论不同(0条vs5条)"——验证体系不可复现的命门。
 - [稳定性] P2 改 **K 次采样投票**(SAMPLES=3,VOTE_MIN=2):每 chunk 跑 3 次,

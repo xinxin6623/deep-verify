@@ -1,6 +1,23 @@
 # INDEX.md · deep-verify
 
-文件索引。一行一文件,改动结构时同步更新。
+文件索引。一行一文件,改动结构时同步更新。通用协议见 [`docs/trio-protocol.md`](docs/trio-protocol.md)。
+
+## 当前接力点 (Handoff)
+
+> 只保留最新一条,下一轮 wrap-up 直接覆盖。历史接力沉淀到 obwiki。
+
+### 概述
+**下一步从 backlog 挑一项推进:① R-004 引而未读(最有深度)② 拿第二篇真论文跑(防过拟合)③ P2 chunk 按标题精切 ④ 申请 S2 API key。**
+
+### 明细
+2026-06-25:deep-verify v0.3.1,三支柱(P1引用核验/P2论证图谱/P3 AI特征)全部跑通,在样本 ai_literacy 上出黄灯报告。四项 backlog 详见 `cases/ai_literacy.md` §由此产生的迭代 第 8-11 条 + `CHANGELOG.md`。
+
+- **R-004 引而未读**:规则卡 `rules/R-004-cited-not-read.md` 已写但未实现。要取所引文献原文/摘要,比对论文转述是否忠实(全文比对,P1 最深一层)。默认产 needs_review 不下硬伤。
+- **第二篇样本**:只在 ai_literacy 一篇上迭代有过拟合风险。拿一篇不同类型(实证/理工)论文跑,暴露框架对非综述的适配问题,扩 `cases/`。
+- **P2 chunk 精切**:当前按字符切(`src/pillars/p2_argument/analyze_argument.py` `_chunks`),谬误随分块时隐时现。改按标题层级切。
+- **S2 API key**:Semantic Scholar 无 key 限流(429),导致只 2 源可达,真疑点最高 medium。配 key 后可达 3 源,R-001 能上 high 置信度拉红。
+
+运行命令:`python3 src/verify.py <paper> --id <id>`(P2 调本机 claude CLI,全流水线约 2-3 分钟)。
 
 ## 文档
 - `docs/CHARTER.md` — 项目总纲:目标、范围、设计铁律、现状

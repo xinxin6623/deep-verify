@@ -1,5 +1,12 @@
+---
+trio: standard-v4
+trio-initialized: 2026-06-24
+trio-migrated-v4: 2026-06-25
+---
+
 # AGENTS.md · deep-verify
 
+> 通用三件套协议见 [`docs/trio-protocol.md`](docs/trio-protocol.md);项目总纲见 [`docs/CHARTER.md`](docs/CHARTER.md)。
 > 给在本项目工作的 agent / 人的操作手册。读完即可上手,不必通读全部源码。
 
 ## 这是什么
