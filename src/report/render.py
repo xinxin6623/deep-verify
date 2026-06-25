@@ -57,11 +57,18 @@ def render(paper_id, score, p1_verdicts, p2_findings, p3_findings, meta=None) ->
 
     L.append("\n## P2 · 论据严谨性(论证图谱 + 逻辑缺陷)")
     p2_flags = [f for f in p2_findings if getattr(f, "verdict", "") == "flag"]
-    if p2_flags:
-        L.append(f"检出 {len(p2_flags)} 条逻辑缺陷疑点(LLM 初判,confidence=medium,**须人工复核**):\n")
-        for f in p2_flags:
+    # 真逻辑谬误(因果/以偏概全/矛盾/诉诸权威…)优先;断链(综述常见)单列为次要
+    fallacies = [f for f in p2_flags if (f.rule or "") != "P2-unsupported"]
+    unsupported = [f for f in p2_flags if (f.rule or "") == "P2-unsupported"]
+    if fallacies:
+        L.append(f"**逻辑谬误 {len(fallacies)} 条**(LLM 投票复现,须人工复核):\n")
+        for f in fallacies:
             L.append(f"- `{f.rule or f.check}`: {'; '.join(f.evidence)}")
-    else:
+    if unsupported:
+        L.append(f"\n**疑似断链 {len(unsupported)} 条**(结论性论断缺就地论据/引用;综述类常见,优先级低):\n")
+        for f in unsupported:
+            L.append(f"- {'; '.join(f.evidence)}")
+    if not p2_flags:
         for f in p2_findings:
             L.append(f"- **{f.check}** [{f.verdict}/{f.confidence}]: {'; '.join(f.evidence)}")
 

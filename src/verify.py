@@ -48,6 +48,24 @@ def split_refs_block(full_text: str) -> str:
     return tail
 
 
+def strip_frontmatter(body: str) -> str:
+    """剥掉摘要/关键词前置块,P2 从正文实质论证开始分析。
+
+    摘要是全文结论的无据浓缩,直接喂 P2 会制造大量假"断链"。
+    启发式:从第一个章节标题(如 '1 '、'一、'、'引言')或关键词之后开始。
+    CALIBRATE: 接 docmd 结构化后改为按标题层级精确切。
+    """
+    # 优先从关键词块之后切
+    m = re.search(r"\[?\s*关键词\s*\]?[^\n]*\n", body)
+    if m:
+        return body[m.end():]
+    # 否则从首个一级章节标题切
+    m = re.search(r"\n\s*(1\s+[^\n]{2,30}|一[、.][^\n]{2,30}|引\s*言)\n", body)
+    if m:
+        return body[m.start():]
+    return body
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("paper")
@@ -60,9 +78,10 @@ def main():
     refs_block = split_refs_block(text)
     refs = parse_references_block(refs_block)
 
-    # P2 只看正文(去掉参考文献区),避免把书目当论证分析
+    # P2 只看正文:去掉参考文献区 + 摘要/关键词(摘要是无据的结论浓缩,会制造假断链)
     refs_start = text.find(refs_block) if refs_block else -1
     body = text[:refs_start] if refs_start > 0 else text
+    body = strip_frontmatter(body)
 
     print(f"[L0] 抽取 {len(text)} 字符,切出 {len(refs)} 条参考文献", file=sys.stderr)
     print(f"[L1] P1 多源核验中(CrossRef/OpenAlex/S2)…", file=sys.stderr)
